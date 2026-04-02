@@ -1,6 +1,6 @@
-package pt.mleiria.rl.mdp.agent;
+package pt.rl.mdp.agent;
 
-import pt.mleiria.rl.mdp.vo.AgentType;
+import pt.rl.mdp.vo.AgentType;
 
 import java.util.ArrayList;
 import java.util.List;

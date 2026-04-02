@@ -1,4 +1,4 @@
-package pt.mleiria.gametheory;
+package pt.gametheory;
 
 /**
  * Represents a strategy for a player in the Prisoner's Dilemma game that always cooperates.

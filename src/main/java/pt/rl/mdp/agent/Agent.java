@@ -1,4 +1,4 @@
-package pt.mleiria.rl.mdp.agent;
+package pt.rl.mdp.agent;
 
 public interface Agent {
     /**

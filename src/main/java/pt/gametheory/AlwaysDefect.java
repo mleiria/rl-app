@@ -1,4 +1,4 @@
-package pt.mleiria.gametheory;
+package pt.gametheory;
 
 public class AlwaysDefect implements Strategy {
 

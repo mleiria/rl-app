@@ -1,4 +1,4 @@
-package pt.mleiria.rl.armedbandit;
+package pt.rl.armedbandit;
 
 
 import java.util.Arrays;
@@ -13,10 +13,10 @@ public class BanditRunner {
         // --- Simulation Setup ---
         double[] trueProbabilities = {0.3, 0.6, 0.8};
         int numArms = trueProbabilities.length;
-        int numSteps = 1000;
+        int numSteps = 10000;
 
         // --- Agents Setup ---
-        ArmedBanditAgent greedyAgent = new GreedyArmedBanditAgent(numArms);
+        ArmedBanditAgent greedyAgent = new GreedyArmedBanditAgent(numArms, 5.0);
         ArmedBanditAgent epsilonGreedyAgent = new EpsilonGreedyArmedBanditAgent(numArms, 0.1);
         ArmedBanditAgent ucbAgent = new UCBArmedBanditAgent(numArms, 2.0);
         ArmedBanditAgent boltzmannAgent = new BoltzmannArmedBanditAgent(numArms, 0.5);
@@ -29,7 +29,7 @@ public class BanditRunner {
             MultiArmedBandit simulationBandit = new MultiArmedBandit(trueProbabilities); // Use a fresh bandit for each agent
             for (int step = 0; step < numSteps; step++) {
                 int chosenArm = agent.chooseArm();
-                int reward = simulationBandit.pullArm(chosenArm);
+                double reward = simulationBandit.pullArm(chosenArm);
                 agent.update(chosenArm, reward);
             }
         }

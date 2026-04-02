@@ -1,4 +1,4 @@
-package pt.mleiria.rl.armedbandit;
+package pt.rl.armedbandit;
 
 import java.util.Random;
 
@@ -59,7 +59,7 @@ class BoltzmannArmedBanditAgent implements ArmedBanditAgent {
     }
 
     @Override
-    public void update(int armIndex, int reward) {
+    public void update(int armIndex, double reward) {
         this.armPullCounts[armIndex]++;
         int n = this.armPullCounts[armIndex];
         double oldValue = this.estimatedValues[armIndex];

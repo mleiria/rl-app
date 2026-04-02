@@ -1,9 +1,9 @@
-package pt.mleiria.rl.armedbandit;
+package pt.rl.armedbandit;
 
 /**
  * An interface defining the essential methods for any bandit algorithm agent.
  */
-interface ArmedBanditAgent {
+public interface ArmedBanditAgent {
     /**
      * Chooses an arm to pull based on the agent's strategy.
      *
@@ -15,9 +15,9 @@ interface ArmedBanditAgent {
      * Updates the agent's internal knowledge with the reward received from pulling an arm.
      *
      * @param armIndex The arm that was pulled.
-     * @param reward   The reward that was received (1 for a win, 0 for a loss).
+     * @param reward   The reward that was received.
      */
-    void update(int armIndex, int reward);
+    void update(int armIndex, double reward);
 
     /**
      * Returns the agent's final estimated values for each arm.
@@ -33,4 +33,3 @@ interface ArmedBanditAgent {
      */
     int[] getArmPullCounts();
 }
-

@@ -1,4 +1,4 @@
-package pt.mleiria.rl.mdp.vo;
+package pt.rl.mdp.vo;
 
 public enum AgentType {
     Q_LEARNING,
