@@ -24,20 +24,20 @@
 
         #grid-container {
             display: grid;
-            grid-template-columns: repeat(5, 100px);
-            grid-template-rows: repeat(5, 100px);
+            grid-template-columns: repeat(10, 55px);
+            grid-template-rows: repeat(10, 55px);
             border: 2px solid #333;
         }
 
         .grid-cell {
-            width: 100px;
-            height: 100px;
+            width: 55px;
+            height: 55px;
             border: 1px solid #ccc;
             box-sizing: border-box;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 2em;
+            font-size: 1.4em;
             font-weight: bold;
         }
 
@@ -124,9 +124,11 @@
 <script>
     // --- JavaScript logic (with updates to handle new data) ---
 
-    const GRID_SIZE = 5;
-    const HOLES = [5, 7, 11, 12];
-    const GOAL_STATE = 15;
+    const GRID_SIZE = 10;
+    const RED_CELL = 0;      // (0, 0)
+    const GREEN_CELL = 9;    // (0, 9)
+    const YELLOW_CELL = 90;  // (9, 0)
+    const BLUE_CELL = 98;    // (9, 8)
     let lastAgentPosition = -1;
 
     const gridContainer = document.getElementById('grid-container');
@@ -138,9 +140,6 @@
     const passLocSpan = document.getElementById('pass-loc-data');
     const destLocSpan = document.getElementById('dest-loc-data');
 
-    let pickUpLocation = -1;
-    let dropOffLocation = -1;
-
     function decodeLetter(i) {
         if (i === 0) {
             return "R";
@@ -150,27 +149,26 @@
             return "Y";
         } else if (i === 3) {
             return "B";
-        }else if(i === 4){
+        } else if (i === 4) {
             return "T";
         }
     }
 
-    // ... (Grid creation logic is the same) ...
     for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
         const cell = document.createElement('div');
         cell.id = `cell-${i}`;
         cell.classList.add('grid-cell');
         let type = 'frozen', text = '';
-        if (i === 0) {
+        if (i === RED_CELL) {
             type = 'red';
             text = 'R';
-        } else if (i === 4) {
+        } else if (i === GREEN_CELL) {
             type = 'green';
             text = 'G';
-        } else if (i === 20) {
+        } else if (i === YELLOW_CELL) {
             type = 'yellow';
             text = 'Y';
-        } else if (i === 24) {
+        } else if (i === BLUE_CELL) {
             type = 'blue';
             text = 'B';
         }

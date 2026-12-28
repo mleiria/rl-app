@@ -1,9 +1,12 @@
 package pt.rl.mdp.vo;
 
 import java.util.List;
+
 /**
- * Represents the result of an agent's interaction with the environment.
- * Contains the Q-table and a list of rewards collected during episodes.
+ * Value object capturing the outcome of training a tabular reinforcement learning agent.
+ *
+ * @param qTable         the learned 2D action-value table indexed as {@code qTable[state][action]}
+ * @param episodeRewards the total cumulative reward obtained in each training episode, in order
  */
 public record AgentResult(double[][] qTable, List<Double> episodeRewards) {
 }

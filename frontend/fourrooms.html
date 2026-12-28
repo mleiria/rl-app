@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Four Rooms Visualizer</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f0f0;
+            margin: 0;
+        }
+
+        #main-container {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 50px;
+        }
+
+        #grid-container {
+            display: grid;
+            grid-template-columns: repeat(11, 50px);
+            grid-template-rows: repeat(11, 50px);
+            border: 2px solid #333;
+        }
+
+        .grid-cell {
+            width: 50px;
+            height: 50px;
+            border: 1px solid #d1d5db;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.4em;
+            font-weight: bold;
+        }
+
+        #summary {
+            padding: 20px;
+            border: 2px solid #333;
+            background-color: #fff;
+            border-radius: 8px;
+            width: 260px;
+        }
+        #summary h2 {
+            margin-top: 0;
+            text-align: center;
+        }
+        #summary p {
+            font-size: 1.15em;
+            margin: 10px 0;
+        }
+
+        .floor { background-color: #f8fafc; }
+        .wall { background-color: #334155; color: #f8fafc; }
+        .doorway { background-color: #fef3c7; }
+        .start { background-color: #bfdbfe; }
+        .goal { background-color: #4ade80; }
+        .agent { background-color: #ff6347; color: #fff; }
+    </style>
+</head>
+<body>
+
+<div id="main-container">
+    <div id="grid-container"></div>
+
+    <div id="summary">
+        <h2>Four Rooms Live Data</h2>
+        <p>Episode: <span id="episode-data">...</span></p>
+        <p>Step: <span id="step-data">...</span></p>
+        <p>Total Reward: <span id="reward-data">...</span></p>
+        <p>Position: <span id="pos-data">...</span></p>
+    </div>
+</div>
+
+<script>
+    const N_ROWS = 11;
+    const N_COLS = 11;
+    const START_STATE = 0;
+    const GOAL_STATE = 120;
+    const DOORWAYS = [27, 56, 74, 104];
+    const WALLS = [
+        5, 16, 38, 49, 60, 71, 82, 93, 115,
+        55, 57, 58, 59,
+        72, 73, 75, 76
+    ];
+
+    let lastAgentPosition = -1;
+
+    const gridContainer = document.getElementById('grid-container');
+    const episodeSpan = document.getElementById('episode-data');
+    const stepSpan = document.getElementById('step-data');
+    const rewardSpan = document.getElementById('reward-data');
+    const posSpan = document.getElementById('pos-data');
+
+    for (let i = 0; i < N_ROWS * N_COLS; i++) {
+        const cell = document.createElement('div');
+        cell.id = `cell-${i}`;
+        cell.classList.add('grid-cell');
+        let type = 'floor', text = '';
+        if (WALLS.includes(i)) { type = 'wall'; text = '#'; }
+        else if (i === START_STATE) { type = 'start'; text = 'S'; }
+        else if (i === GOAL_STATE) { type = 'goal'; text = 'G'; }
+        else if (DOORWAYS.includes(i)) { type = 'doorway'; text = '·'; }
+        cell.classList.add(type);
+        cell.innerText = text;
+        gridContainer.appendChild(cell);
+    }
+
+    function updateAgentPosition(data) {
+        const newPosition = data.agentPosition;
+        if (lastAgentPosition !== -1) {
+            const lastCell = document.getElementById(`cell-${lastAgentPosition}`);
+            lastCell.classList.remove('agent');
+        }
+        const newCell = document.getElementById(`cell-${newPosition}`);
+        newCell.classList.add('agent');
+        lastAgentPosition = newPosition;
+
+        const row = Math.floor(newPosition / N_COLS);
+        const col = newPosition % N_COLS;
+        episodeSpan.innerText = data.epoch ?? episodeSpan.innerText;
+        stepSpan.innerText = data.stepCount ?? stepSpan.innerText;
+        rewardSpan.innerText = data.totalReward ?? rewardSpan.innerText;
+        posSpan.innerText = `(${row}, ${col})`;
+    }
+
+    const socket = new WebSocket('ws://localhost:8887/fourrooms');
+
+    socket.onopen = function() {
+        console.log("Connected to Java visualizer server.");
+    };
+
+    socket.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+        updateAgentPosition(data);
+    };
+
+    socket.onclose = function() {
+        console.log("Disconnected from Java visualizer server.");
+    };
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Door &amp; Key Gridworld Visualizer</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f0f0;
+            margin: 0;
+        }
+
+        #main-container {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 50px;
+        }
+
+        #grid-container {
+            display: grid;
+            grid-template-columns: repeat(6, 72px);
+            grid-template-rows: repeat(6, 72px);
+            border: 2px solid #333;
+        }
+
+        .grid-cell {
+            width: 72px;
+            height: 72px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        #summary {
+            padding: 20px;
+            border: 2px solid #333;
+            background-color: #fff;
+            border-radius: 8px;
+            width: 260px;
+        }
+        #summary h2 {
+            margin-top: 0;
+            text-align: center;
+        }
+        #summary p {
+            font-size: 1.15em;
+            margin: 10px 0;
+        }
+
+        .floor { background-color: #f8fafc; }
+        .wall { background-color: #334155; color: #f8fafc; }
+        .start { background-color: #bfdbfe; }
+        .key { background-color: #fde047; }
+        .key-collected { background-color: #fef9c3; color: #9ca3af; }
+        .door-locked { background-color: #b45309; color: #fff; }
+        .door-unlocked { background-color: #86efac; color: #14532d; }
+        .goal { background-color: #4ade80; }
+        .agent { background-color: #ff6347; color: #fff; }
+    </style>
+</head>
+<body>
+
+<div id="main-container">
+    <div id="grid-container"></div>
+
+    <div id="summary">
+        <h2>Door &amp; Key Live Data</h2>
+        <p>Episode: <span id="episode-data">...</span></p>
+        <p>Step: <span id="step-data">...</span></p>
+        <p>Total Reward: <span id="reward-data">...</span></p>
+        <p>Has Key: <span id="key-data">No</span></p>
+        <p>Door: <span id="door-data">Locked</span></p>
+    </div>
+</div>
+
+<script>
+    const N_ROWS = 6;
+    const N_COLS = 6;
+    const START_POS = 0;
+    const KEY_POS = 25;
+    const DOOR_POS = 15;
+    const GOAL_POS = 35;
+    const WALLS = [3, 9, 21, 27, 33];
+
+    let lastAgentPosition = -1;
+
+    const gridContainer = document.getElementById('grid-container');
+    const episodeSpan = document.getElementById('episode-data');
+    const stepSpan = document.getElementById('step-data');
+    const rewardSpan = document.getElementById('reward-data');
+    const keySpan = document.getElementById('key-data');
+    const doorSpan = document.getElementById('door-data');
+
+    for (let i = 0; i < N_ROWS * N_COLS; i++) {
+        const cell = document.createElement('div');
+        cell.id = `cell-${i}`;
+        cell.classList.add('grid-cell');
+        let type = 'floor', text = '';
+        if (WALLS.includes(i)) { type = 'wall'; text = '#'; }
+        else if (i === START_POS) { type = 'start'; text = 'S'; }
+        else if (i === KEY_POS) { type = 'key'; text = 'K'; }
+        else if (i === DOOR_POS) { type = 'door-locked'; text = 'D'; }
+        else if (i === GOAL_POS) { type = 'goal'; text = 'G'; }
+        cell.classList.add(type);
+        cell.innerText = text;
+        gridContainer.appendChild(cell);
+    }
+
+    function updateState(data) {
+        const status = data.agentStatus;
+        const newPosition = status.agentPosition;
+        const hasKey = data.hasKey === 1;
+        const keyPos = data.keyPosition1D ?? KEY_POS;
+        const doorPos = data.doorPosition1D ?? DOOR_POS;
+
+        if (lastAgentPosition !== -1) {
+            const lastCell = document.getElementById(`cell-${lastAgentPosition}`);
+            lastCell.classList.remove('agent');
+        }
+        const newCell = document.getElementById(`cell-${newPosition}`);
+        newCell.classList.add('agent');
+        lastAgentPosition = newPosition;
+
+        const keyCell = document.getElementById(`cell-${keyPos}`);
+        keyCell.classList.toggle('key', !hasKey);
+        keyCell.classList.toggle('key-collected', hasKey);
+
+        const doorCell = document.getElementById(`cell-${doorPos}`);
+        doorCell.classList.toggle('door-locked', !hasKey);
+        doorCell.classList.toggle('door-unlocked', hasKey);
+
+        episodeSpan.innerText = status.epoch ?? episodeSpan.innerText;
+        stepSpan.innerText = status.stepCount ?? stepSpan.innerText;
+        rewardSpan.innerText = status.totalReward ?? rewardSpan.innerText;
+        keySpan.innerText = hasKey ? 'Yes (1)' : 'No (0)';
+        doorSpan.innerText = hasKey ? 'Unlocked' : 'Locked';
+    }
+
+    const socket = new WebSocket('ws://localhost:8887/doorkey');
+
+    socket.onopen = function() {
+        console.log("Connected to Java visualizer server.");
+    };
+
+    socket.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+        updateState(data);
+    };
+
+    socket.onclose = function() {
+        console.log("Disconnected from Java visualizer server.");
+    };
+</script>
+</body>
+</html>

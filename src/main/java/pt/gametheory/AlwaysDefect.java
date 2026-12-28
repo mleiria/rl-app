@@ -1,11 +1,22 @@
 package pt.gametheory;
 
+/**
+ * Unconditionally defecting {@link Strategy} for the Iterated Prisoner's Dilemma.
+ *
+ * <p>A player using this strategy always selects {@link Choice#DEFECT}, regardless of
+ * the opponent's prior choices. It exploits purely cooperative opponents but triggers
+ * mutual defection against retaliatory strategies such as {@link TitForTat}.</p>
+ *
+ * @see AlwaysCooperate
+ * @see TitForTat
+ */
 public class AlwaysDefect implements Strategy {
 
     /**
-     * Make a choice based on the opponent's last choice.
-     * @param opponentLastChoice The opponent's choice in the last round. Can be null if there is it is the first round.
-     * @return the player's choice for the current round, which is always to defect.
+     * Selects the player's action for the current round, ignoring the opponent's history.
+     *
+     * @param opponentLastChoice the opponent's choice in the previous round, or {@code null} on the first round (ignored)
+     * @return always {@link Choice#DEFECT}
      */
     @Override
     public Choice makeChoice(final Choice opponentLastChoice) {

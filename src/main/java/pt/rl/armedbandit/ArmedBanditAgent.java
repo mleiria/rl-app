@@ -1,35 +1,43 @@
 package pt.rl.armedbandit;
 
 /**
- * An interface defining the essential methods for any bandit algorithm agent.
+ * Contract for an agent solving a multi-armed bandit problem.
+ *
+ * <p>At each time step, a runner invokes {@link #chooseArm()} to select an arm, obtains a reward
+ * from a {@link BanditEnvironment}, and passes the observed outcome back via
+ * {@link #update(int, double)} so the agent can refine its action-value estimates.</p>
+ *
+ * @see BanditEnvironment
+ * @see AbstractBanditAgent
  */
 public interface ArmedBanditAgent {
+
     /**
-     * Chooses an arm to pull based on the agent's strategy.
+     * Selects the next arm to pull according to the agent's exploration-exploitation policy.
      *
-     * @return The index of the arm to pull.
+     * @return the zero-based index of the chosen arm
      */
     int chooseArm();
 
     /**
-     * Updates the agent's internal knowledge with the reward received from pulling an arm.
+     * Updates the agent's internal value estimates and pull statistics after observing a reward.
      *
-     * @param armIndex The arm that was pulled.
-     * @param reward   The reward that was received.
+     * @param armIndex the zero-based index of the arm that was pulled
+     * @param reward   the reward received from pulling that arm
      */
     void update(int armIndex, double reward);
 
     /**
-     * Returns the agent's final estimated values for each arm.
+     * Returns the agent's current estimated expected reward (Q-value) for each arm.
      *
-     * @return An array of doubles representing the estimated values.
+     * @return an array of length equal to the number of arms containing each arm's estimated value
      */
     double[] getEstimatedValues();
 
     /**
-     * Returns the agent's count of how many times each arm was pulled.
+     * Returns how many times each arm has been pulled so far.
      *
-     * @return An array of integers with the pull counts.
+     * @return an array of length equal to the number of arms containing each arm's pull count
      */
     int[] getArmPullCounts();
 }

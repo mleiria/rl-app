@@ -1,18 +1,29 @@
 package pt.rl.armedbandit;
 
 /**
- * Interface representing a generic Bandit Environment.
- * This allows agents to interact with different types of bandits (Bernoulli, Gaussian, etc.)
- * without being coupled to a specific implementation.
+ * Contract for a multi-armed bandit environment with a fixed number of discrete arms.
+ *
+ * <p>Decouples bandit agents from specific reward distributions (such as Bernoulli, Gaussian,
+ * or contextual bandits) by exposing only the arm count and a reward-sampling operation.</p>
+ *
+ * @see MultiArmedBandit
+ * @see ArmedBanditAgent
  */
 public interface BanditEnvironment {
+
     /**
-     * @return the total number of arms.
+     * Returns the total number of arms available in this bandit environment.
+     *
+     * @return the number of arms (valid arm indices are {@code 0} through {@code getNumArms() - 1})
      */
     int getNumArms();
 
     /**
-     * @return the reward for pulling the specified arm.
+     * Pulls the specified arm and returns the resulting stochastic or deterministic reward.
+     *
+     * @param armIndex the zero-based index of the arm to pull
+     * @return the reward observed from pulling {@code armIndex}
+     * @throws IllegalArgumentException if {@code armIndex} is outside the valid range {@code [0, getNumArms() - 1]}
      */
     double pullArm(int armIndex);
 }
